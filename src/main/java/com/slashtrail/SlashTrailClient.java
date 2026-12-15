@@ -56,17 +56,19 @@ public class SlashTrailClient implements ClientModInitializer {
             int age = SWING_AGE.merge(id, 1, Integer::sum) - 1;   // 0 pada tick pertama ayunan
             if (age >= SWING_TICKS) continue;
             if (Config.swordsOnly && !p.getMainHandItem().is(ItemTags.SWORDS)) continue;
-            if (p == mc.player && mc.options.getCameraType().isFirstPerson() && !Config.firstPerson) continue;
+            boolean firstPerson = p == mc.player && mc.options.getCameraType().isFirstPerson();
+            if (firstPerson && !Config.firstPerson) continue;
+            float scale = firstPerson ? Config.firstPersonScale : 1.0f;
             for (int s = 1; s <= Config.substeps; s++) {
                 float prog = (age + s / (float) Config.substeps) / SWING_TICKS;
                 if (prog < ATTACK_MIN || prog > ATTACK_MAX) continue;
-                spawnSlice(mc, p, prog);
+                spawnSlice(mc, p, prog, scale);
             }
         }
     }
 
-    /** Hitung posisi bilah untuk progres ayunan [0..1] memakai rumus animasi serang vanilla, lalu sebar partikel. */
-    private static void spawnSlice(Minecraft mc, Player p, float prog) {
+    /** Hitung posisi bilah untuk progres ayunan [0..1] memakai rumus animasi serang vanilla, lalu sebar partikel. Skala ukuran dititipkan lewat parameter kecepatan X. */
+    private static void spawnSlice(Minecraft mc, Player p, float prog, float scale) {
         double side = p.getMainArm() == HumanoidArm.RIGHT ? 1.0 : -1.0;
         double yaw = Math.toRadians(p.getYRot());
         double pitch = Math.toRadians(p.getXRot());
@@ -103,7 +105,7 @@ public class SlashTrailClient implements ClientModInitializer {
 
         for (int i = 0; i < Config.density; i++) {
             double d = Config.bladeStart + Config.bladeLength * i / (double) (Config.density - 1);
-            mc.level.addParticle(TRAIL, hx + bx * d, hy + by * d, hz + bz * d, 0.0, 0.0, 0.0);
+            mc.level.addParticle(TRAIL, hx + bx * d, hy + by * d, hz + bz * d, scale, 0.0, 0.0);
         }
     }
 
