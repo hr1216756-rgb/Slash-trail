@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "slash_trail",
+  "version": "${version}",
+  "name": "Slash Trail",
+  "description": "Jejak tebasan pedang saat mengayun. Port dari addon Bedrock Slash Trail (MINECRAFT-SCPCB).",
+  "authors": ["Addon asli: MINECRAFT-SCPCB"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.slashtrail.SlashTrailClient"] },
+  "icon": "assets/slash_trail/icon.png",
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
