@@ -8,8 +8,10 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 
-/** Partikel jejak: diam di tempat, terang penuh, memudar di paruh kedua umurnya. */
+/** Partikel jejak: diam di tempat, menyusut seperti lebar pita Bedrock, dan memudar di paruh kedua umurnya. */
 public class TrailParticle extends SimpleAnimatedParticle {
+    private final float baseSize;
+
     TrailParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
         super(level, x, y, z, sprites, 0.0F);
         this.xd = 0.0;
@@ -17,9 +19,18 @@ public class TrailParticle extends SimpleAnimatedParticle {
         this.zd = 0.0;
         this.hasPhysics = false;
         this.lifetime = Config.lifetime;
-        this.quadSize = Config.size;
+        this.baseSize = Config.size;
+        this.quadSize = this.baseSize;
         this.setColor(Config.color);
         this.setSpriteFromAge(sprites);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // Bedrock menyusutkan lebar pita 1 -> .5625 -> .25 -> .0625 -> 0 dalam 0,2 dtk, yaitu (1 - t)^2.
+        float k = 1.0F - Math.min(1.0F, (float) this.age / (float) this.lifetime);
+        this.quadSize = this.baseSize * k * k;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {

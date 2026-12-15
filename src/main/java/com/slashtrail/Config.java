@@ -14,7 +14,7 @@ public final class Config {
     public static boolean enabled = true;
     public static boolean swordsOnly = true;      // hanya item di tag pedang
     public static boolean firstPerson = true;     // tampilkan trail di first person
-    public static int lifetime = 8;               // umur partikel (tick)
+    public static int lifetime = 4;               // umur partikel (tick); Bedrock: tiap segmen pita hilang dalam 0,2 dtk = 4 tick
     public static float size = 0.30f;             // ukuran partikel
     public static int density = 7;                // jumlah titik sepanjang bilah per irisan
     public static int substeps = 4;               // irisan per tick (makin besar makin halus)
