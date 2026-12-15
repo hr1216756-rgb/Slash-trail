@@ -1,0 +1,38 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+      - name: Susun folder proyek
+        run: |
+          mkdir -p src/main/java/com/slashtrail
+          mkdir -p src/main/resources/assets/slash_trail/particles
+          mkdir -p src/main/resources/assets/slash_trail/textures/particle
+          mv Config.java TrailParticle.java SlashTrailClient.java src/main/java/com/slashtrail/
+          mv fabric.mod.json src/main/resources/
+          mv slash_trail.json src/main/resources/assets/slash_trail/particles/
+          mv slash_trail.png src/main/resources/assets/slash_trail/textures/particle/
+          mv icon.png src/main/resources/assets/slash_trail/
+      - name: Ambil versi Fabric API 26.3 terbaru
+        run: |
+          FAPI=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -o '<version>[^<]*+26\.3</version>' | sed 's/<[^>]*>//g' | sort -V | tail -1)
+          echo "Fabric API: $FAPI"
+          echo "FAPI=$FAPI" >> "$GITHUB_ENV"
+      - name: Build
+        run: gradle build --no-daemon -Pfabric_api_version="$FAPI"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slash-trail-jar
+          path: build/libs/*.jar
+          
